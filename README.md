@@ -2,20 +2,22 @@
 
 # MonoWeather
 
-**MonoWeather** is a monochrome, client-side weather telemetry dashboard built using **React 18**, **TypeScript**, **Vite**, **Tailwind CSS**, and **Radix UI**, powered by the **OpenWeatherMap API** and **MapLibre GL**. It delivers real-time atmospheric telemetry, 5-day / 3-hour synoptic forecasts with interactive **Recharts** visualizations, 8-pollutant WHO/CAQI air quality monitoring, and persistent unit/theme customization with zero backend dependencies.
+MonoWeather is a monochrome weather web app built with React 18, TypeScript, Vite, Tailwind CSS, and Radix UI primitives. It fetches current weather, 5-day / 3-hour forecasts, and air quality data directly from the OpenWeatherMap API in the browser, with no backend server.
+
+Use it as a self-hosted weather dashboard if you have an OpenWeatherMap API key, or as a client-side React and TypeScript starter using TanStack React Query, Recharts, and MapLibre GL.
 
 ## Features
 
-- **Real-Time Weather Telemetry**: Displays live temperature, feels-like, daily low/high, humidity, Beaufort wind scale, compass wind bearing, peak gusts, barometric pressure, visibility, cloud cover, wet-bulb heat index (Stull 2011 approximation), and a live solar daylight progress bar (`src/components/current-weather.tsx`).
-- **5-Day / 3-Hour Forecast Deck**: Horizontally scrollable 3-hour forecast cards grouped by day with wheel-scrubbing support and 7 selectable metric tabs (`Temperature`, `Wind`, `Humidity`, `Pressure`, `Clouds`, `Visibility`, `Heat Index`).
-- **Interactive Synoptic Area Charts**: Toggleable **Recharts** area visualizations supporting `24h` (8 intervals) and `5d` (40 intervals) time ranges with precipitation probability tooltips (`src/components/hourly-temperature-chart.tsx`).
-- **Air Quality Index (AQI) & Pollutant Breakdown**: 5-tier WHO/CAQI AQI scoring (`Good` to `Very poor`) with health advisories and threshold progress bars across 8 pollutants (**PM₂.₅**, **PM₁₀**, **NO₂**, **O₃**, **SO₂**, **CO**, **NO**, and **NH₃**).
-- **Theme-Aware Interactive Radar Map**: Vector map rendered via **MapLibre GL** using CARTO Dark Matter and Positron GL basemaps with zoom, compass, fullscreen controls, and interactive station markers (`src/components/weather-map.tsx`).
-- **Command-Palette City Search**: Keyboard-accessible search dialog (`Cmd+K` / `Ctrl+K` / `/`) powered by `cmdk` and debounced (250 ms) OpenWeatherMap Direct Geocoding (`>= 3` characters), paired with up to 10 recent searches.
-- **Geolocation & Benchmark Fallback Stations**: Automatic browser GPS detection (`navigator.geolocation`) with quick-access preset stations (**New Delhi**, **Moscow**, **Washington, D.C.**, **London**, **Paris**, **Beijing**) when location access is denied or unavailable.
-- **Pinned Favorite Cities**: Bookmark any searched or viewed city to `localStorage` for instant access from the dashboard shelf and command palette.
-- **Granular Unit & Theme Settings**: Persistent client-side preferences for Temperature (`°C` / `°F`), Time Format (`12h` / `24h`), Wind Speed (`km/h`, `mph`, `m/s`, `knots`), Atmospheric Pressure (`hPa`, `psi`, `mmHg`), Distance (`km` / `mph`), and Theme (`Light`, `Dark`, `System`).
-- **Smart Caching & Code Splitting**: Configured with **TanStack React Query** (5-minute `staleTime`, 10-minute `gcTime`) and lazy-loaded routes, charts, and map chunks for minimal initial payload.
+- **Current weather** (`src/components/current-weather.tsx`): Live temperature, feels-like temperature, daily low and high, humidity, Beaufort wind scale label, 16-point compass wind direction, peak gusts, barometric pressure, visibility, cloud cover, wet-bulb calculation (Stull 2011 formula, labeled Heat index), and a sunrise/sunset daylight progress bar.
+- **5-day / 3-hour forecast** (`src/components/hourly-temprature.tsx`): Horizontally scrollable 3-hour cards grouped by day (`Today`, `Tomorrow`, then weekday), with mouse-wheel scrolling and 7 metric tabs (`Temperature`, `Wind`, `Humidity`, `Pressure`, `Clouds`, `Visibility`, `Heat Index`).
+- **Forecast charts** (`src/components/hourly-temperature-chart.tsx`): Toggleable Recharts area chart (`View chart` / `Hide chart`, hidden by default) with `24h` (8 intervals, default below `640px` width) and `5d` (all 40 intervals, default on wider screens) ranges and tooltips showing precipitation probability when above `0%`.
+- **Air quality and pollutants** (`src/components/air-pollution.tsx`): 5-tier AQI score (`1` Good to `5` Very poor) with health guidance and concentration bars for 8 pollutants (PM₂.₅, PM₁₀, NO₂, O₃, SO₂, CO, NO, and NH₃ in `µg/m³`) labeled `WHO / CAQI`.
+- **Interactive map** (`src/components/weather-map.tsx`, `src/components/ui/map.tsx`): MapLibre GL vector map using CARTO `dark-matter-gl-style` and `positron-gl-style` basemaps matched to the active theme, with zoom, compass, fullscreen controls, and a city marker with tooltip and popup.
+- **City search and history** (`src/components/city-search.tsx`, `src/hooks/use-search-history.ts`): Command palette (`Cmd+K`, `Ctrl+K`, or `/`) using `cmdk` and debounced (`250 ms`) OpenWeatherMap Direct Geocoding for queries of 3 or more characters, plus up to 10 recent searches saved in `localStorage`.
+- **Geolocation and preset cities** (`src/hooks/use-geolocation.ts`, `src/pages/weather-dashboard.tsx`): Reads browser coordinates via `navigator.geolocation`, or falls back to 6 preset cities (New Delhi, Moscow, Washington, D.C., London, Paris, Beijing) when location access is denied or unavailable.
+- **Saved cities** (`src/components/favorite-cities.tsx`, `src/components/favorite-button.tsx`, `src/hooks/use-favorite.ts`): Bookmarks cities by coordinates in `localStorage` for quick access on the dashboard and in the search dialog.
+- **Unit and theme settings** (`src/components/settings-dialog.tsx`, `src/context/unit-settings-provider.tsx`, `src/context/theme-provider.tsx`): Saves temperature (`C` / `F`), time format (`12h` / `24h`), wind speed (`km/h`, `mph`, `m/s`, `knots`), pressure (`hPa`, `psi`, `mmHg`), distance (`km` / `mph`), and theme (`light`, `dark`, `system`) in `localStorage`.
+- **Caching and lazy loading** (`src/App.tsx`, `src/components/header.tsx`, `src/components/layout.tsx`): Uses TanStack React Query (5-minute `staleTime`, 10-minute `gcTime`, `retry: false`), lazy-loads secondary routes, charts, and the map, and shows a live UTC clock in the header and a query status panel in the footer.
 
 ## Tech Stack
 
@@ -23,11 +25,11 @@
 - React 18 & TypeScript (~5.6)
 - Vite 5.4
 - Tailwind CSS 3.4 (`tailwindcss-animate`)
-- Radix UI Primitives (`Dialog`, `Dropdown Menu`, `Scroll Area`, `Separator`, `Switch`, `Tooltip`)
-- Lucide React, `cmdk`, Sonner
+- Radix UI (`@radix-ui/react-dialog`, `@radix-ui/react-dropdown-menu`, `@radix-ui/react-scroll-area`, `@radix-ui/react-separator`, `@radix-ui/react-slot`, `@radix-ui/react-tooltip`)
+- `class-variance-authority`, `clsx`, `tailwind-merge`, `lucide-react`, `cmdk`, `sonner`, `next-themes`
 
 **Data Fetching & Routing**
-- TanStack React Query v5 (`@tanstack/react-query` + Devtools in development)
+- TanStack React Query v5 (`@tanstack/react-query` + `@tanstack/react-query-devtools` in development)
 - React Router DOM v6
 - `date-fns`
 
@@ -39,21 +41,129 @@
 - OpenWeatherMap API v2.5 & Geocoding API v1.0
 - ESLint 9, TypeScript ESLint, PostCSS, Autoprefixer
 
-## API Endpoints & Integrations Matrix
+## Getting Started
 
-MonoWeather communicates directly with OpenWeatherMap REST endpoints and CARTO basemap styles from the browser:
+### Prerequisites
+
+- **Node.js and npm**: Required to install dependencies and run the Vite scripts (no minimum Node.js version is pinned in `package.json`)
+- **OpenWeatherMap API key**: Required for weather, forecast, air pollution, and geocoding requests ([openweathermap.org](https://openweathermap.org/api))
+
+### Clone and Install
+
+```bash
+git clone https://github.com/iamsayedanowar/MonoWeather.git
+cd MonoWeather
+npm install
+```
+
+### Configure Environment Variables
+
+Copy `.env.example` to `.env` in the project root:
+
+```bash
+cp .env.example .env
+```
+
+Add your OpenWeatherMap API key to `.env`:
+
+```env
+# OpenWeather API Key (https://openweathermap.org/api)
+VITE_OPENWEATHER_API_KEY=your_openweather_api_key_here
+```
+
+| Variable                   | Required | Client-Exposed          | Description                                                                                                                        |
+| -------------------------- | -------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `VITE_OPENWEATHER_API_KEY` | Yes      | Yes (`import.meta.env`) | Your OpenWeatherMap API key passed as the `appid` query parameter across weather, forecast, air pollution, and geocoding requests. |
+
+> [!WARNING]
+> Because MonoWeather is a client-side Vite app, variables prefixed with `VITE_` are bundled into the built JavaScript. Restrict or monitor key usage from your OpenWeatherMap account if you deploy publicly.
+
+### Run Locally
+
+Start the development server:
+
+```bash
+npm run dev
+```
+
+Vite binds to `0.0.0.0` (accessible at `http://localhost:5173` and your local network IP).
+
+1. Open `http://localhost:5173` in a browser.
+2. Allow location access when prompted to load weather, the map, the 5-day forecast, and air quality for your coordinates (`/`).
+3. If you block location access, click one of the 6 preset cities (such as London or New Delhi), or press `Cmd+K`, `Ctrl+K`, or `/` and enter at least 3 characters (for example, `Tokyo`) to open `/city/Tokyo`.
+4. Click **View chart** in the hourly forecast card to toggle the 24-hour or 5-day area graph, or click the settings button in the header to switch units and theme.
+
+### Build and Preview
+
+Type-check with `tsc -b` and write the production bundle to `dist/`:
+
+```bash
+npm run build
+```
+
+Serve the `dist/` build locally:
+
+```bash
+npm run preview
+```
+
+## API Endpoints & Integrations
+
+MonoWeather calls OpenWeatherMap REST endpoints and loads CARTO basemap styles directly from the browser:
 
 | Integration / Endpoint | Provider       | Path / Identifier                            | Query Parameters                      | Purpose                                                                          |
 | ---------------------- | -------------- | -------------------------------------------- | ------------------------------------- | -------------------------------------------------------------------------------- |
-| **Current Weather**    | OpenWeatherMap | `/data/2.5/weather`                          | `lat`, `lon`, `units=metric`, `appid` | Live temperature, wind, pressure, visibility, clouds, and solar timestamps       |
-| **5-Day Forecast**     | OpenWeatherMap | `/data/2.5/forecast`                         | `lat`, `lon`, `units=metric`, `appid` | 3-hour interval forecasts (40 data points) and precipitation probability (`pop`) |
-| **Air Pollution**      | OpenWeatherMap | `/data/2.5/air_pollution`                    | `lat`, `lon`, `appid`                 | 5-tier AQI score and 8 gas/particulate concentrations (`µg/m³`)                  |
-| **Direct Geocoding**   | OpenWeatherMap | `/geo/1.0/direct`                            | `q`, `limit=5`, `appid`               | City/location autocomplete search (`query.trim().length >= 3`)                   |
-| **Reverse Geocoding**  | OpenWeatherMap | `/geo/1.0/reverse`                           | `lat`, `lon`, `limit=1`, `appid`      | Resolves GPS coordinates to city, state, and country labels                      |
-| **Vector Map Styles**  | CARTO Basemaps | `dark-matter-gl-style` / `positron-gl-style` | —                                     | Theme-synchronized dark and light vector map tiles for MapLibre GL               |
+| Current Weather        | OpenWeatherMap | `/data/2.5/weather`                          | `lat`, `lon`, `units=metric`, `appid` | Live temperature, wind, pressure, visibility, clouds, and solar timestamps       |
+| 5-Day Forecast         | OpenWeatherMap | `/data/2.5/forecast`                         | `lat`, `lon`, `units=metric`, `appid` | 3-hour interval forecasts (40 data points) and precipitation probability (`pop`) |
+| Air Pollution          | OpenWeatherMap | `/data/2.5/air_pollution`                    | `lat`, `lon`, `appid`                 | 5-tier AQI score and 8 gas/particulate concentrations (`µg/m³`)                  |
+| Direct Geocoding       | OpenWeatherMap | `/geo/1.0/direct`                            | `q`, `limit=5`, `appid`               | City autocomplete search (`query.trim().length >= 3`)                            |
+| Reverse Geocoding      | OpenWeatherMap | `/geo/1.0/reverse`                           | `lat`, `lon`, `limit=1`, `appid`      | Resolves coordinates to city, state, and country labels                          |
+| Vector Map Styles      | CARTO Basemaps | `dark-matter-gl-style` / `positron-gl-style` | —                                     | Theme-synchronized dark and light vector map tiles for MapLibre GL               |
 
 > [!NOTE]
-> All weather data is fetched in metric units (`units=metric`, wind in `m/s`, pressure in `hPa`, visibility in meters) and converted client-side by `UnitSettingsProvider` (`src/context/unit-settings-provider.tsx`) so switching units never triggers redundant API requests.
+> Weather data is fetched in metric units (`units=metric`, wind in `m/s`, pressure in `hPa`, visibility in meters) and converted in the browser by `UnitSettingsProvider` (`src/context/unit-settings-provider.tsx`), so changing units does not trigger new API requests.
+
+## Browser Storage & Geolocation
+
+MonoWeather has no backend database or analytics. Preferences, bookmarks, and search history stay in `localStorage`:
+
+| `localStorage` Key          | Source Module                            | Data Type / Shape                                                                                                                                                                            | Limits & Defaults                             |
+| --------------------------- | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| `monoweather_unit_settings` | `src/context/unit-settings-provider.tsx` | JSON Object: `{ tempUnit: "C" \| "F", timeFormat: "12h" \| "24h", windSpeedUnit: "km/h" \| "mph" \| "m/s" \| "knots", pressureUnit: "hPa" \| "psi" \| "mmHg", distanceUnit: "km" \| "mph" }` | Defaults: `C`, `24h`, `km/h`, `hPa`, `km`     |
+| `vite-ui-theme`             | `src/context/theme-provider.tsx`         | String Enum: `"dark" \| "light" \| "system"`                                                                                                                                                 | Default: `"dark"` (passed via `App.tsx`)      |
+| `favorites`                 | `src/hooks/use-favorite.ts`              | JSON Array of `FavoriteCity`: `[{ id, name, lat, lon, country, state?, addedAt }]`                                                                                                           | Deduplicated by `lat-lon` ID                  |
+| `search-history`            | `src/hooks/use-search-history.ts`        | JSON Array of `SearchHistoryItem`: `[{ id, query, lat, lon, name, country, state?, searchedAt }]`                                                                                            | Capped at the 10 most recent unique locations |
+
+Geolocation (`src/hooks/use-geolocation.ts`) uses `navigator.geolocation` with a 10-second timeout and falls back to the preset cities grid when permission is denied or unavailable.
+
+## Deployment
+
+### Cloudflare Pages (Primary Target)
+
+Canonical tags in `index.html`, `public/robots.txt`, and `public/sitemap.xml` point to `https://mono-weather.pages.dev/`:
+
+1. Connect the repository in **Cloudflare Dashboard → Workers & Pages → Create → Pages**.
+2. Set the build options:
+   - **Framework preset**: `Vite`
+   - **Build command**: `npm run build`
+   - **Build output directory**: `dist`
+3. Add `VITE_OPENWEATHER_API_KEY` under **Settings → Environment variables**.
+4. Deploy.
+
+> [!NOTE]
+> `public/_redirects` omits `/* /index.html 200` on purpose. Cloudflare Pages serves `/index.html` for unknown SPA routes (such as `/city/London`) as long as `dist/` has no `404.html` file; adding a catch-all rewrite rule on Cloudflare Pages triggers error code `10021` (infinite loop).
+
+### Other Static Hosts
+
+If you deploy to another static host, set the build command to `npm run build`, the output directory to `dist`, and configure SPA rewrites so direct visits to `/city/:cityName`, `/privacy`, `/privacy-policy`, `/terms`, `/terms-and-conditions`, `/disclaimer`, or `/legal` resolve to `/index.html`:
+
+- **Vercel** (`vercel.json` at project root):
+  ```json
+  {
+    "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  }
+  ```
+- **Netlify**: Add `/* /index.html 200` to `public/_redirects`.
 
 ## Project Structure
 
@@ -64,7 +174,6 @@ MonoWeather/
 │   ├── favicon/                # SVG favicon, PWA manifest.json, and PNG icons
 │   ├── icons/                  # Local SVG weather condition icons (01d–50n)
 │   ├── _redirects              # Cloudflare Pages routing configuration note
-│   ├── GRP.png                 # README banner preview image
 │   ├── logo.svg / logo2.svg    # Header logos for dark and light themes
 │   ├── og.png                  # Open Graph social preview card
 │   ├── robots.txt              # Search crawler directives
@@ -78,17 +187,22 @@ MonoWeather/
 │   │   ├── ui/                 # Reusable Radix/shadcn UI primitives & MapLibre wrapper
 │   │   ├── air-pollution.tsx   # AQI spectrum & 8-pollutant grid
 │   │   ├── city-search.tsx     # Command palette search modal (Cmd+K / Ctrl+K / /)
-│   │   ├── current-weather.tsx # Hero conditions card, 8-tile grid & solar arc
+│   │   ├── current-weather.tsx # Current conditions card, 8-tile grid & solar bar
 │   │   ├── favorite-button.tsx # Toggle favorite status for active city
-│   │   ├── favorite-cities.tsx # Pinned favorite stations shelf
+│   │   ├── favorite-cities.tsx # Saved cities shelf
 │   │   ├── header.tsx          # Sticky navbar with live UTC clock & controls
 │   │   ├── hourly-temperature-chart.tsx # Lazy-loaded Recharts area chart
-│   │   ├── hourly-temprature.tsx        # 5-day / 3-hour scrub deck & metric tabs
-│   │   ├── layout.tsx          # App shell, React Query status monitor & footer
+│   │   ├── hourly-temprature.tsx        # 5-day / 3-hour forecast deck & metric tabs
+│   │   ├── layout.tsx          # App shell, React Query status panel & footer
 │   │   ├── loading-skeleton.tsx         # Dashboard loading placeholders
 │   │   ├── scroll-to-top.tsx   # Route navigation scroll reset
 │   │   ├── settings-dialog.tsx # Theme and unit configuration modal
-│   │   └── weather-map.tsx     # Lazy-loaded MapLibre GL radar card
+│   │   ├── temperature-toggle.tsx # Legacy temperature toggle (unused)
+│   │   ├── theme-toggle.tsx    # Legacy theme toggle (unused)
+│   │   ├── weather-details.tsx # Legacy sunrise/sunset card (unused)
+│   │   ├── weather-forecast.tsx # Legacy forecast card (unused)
+│   │   ├── weather-icon.tsx    # Local SVG weather icon renderer
+│   │   └── weather-map.tsx     # Lazy-loaded MapLibre GL map card
 │   ├── context/
 │   │   ├── temperature-provider.tsx   # Legacy temperature context wrapper
 │   │   ├── theme-provider.tsx         # Light / Dark / System theme state
@@ -104,167 +218,37 @@ MonoWeather/
 │   │   ├── pressure.ts         # hPa / psi / mmHg conversion utilities
 │   │   └── utils.ts            # Tailwind class merging helper (cn)
 │   ├── pages/
-│   │   ├── legal/              # Privacy Policy, Terms, and Disclaimer pages
+│   │   ├── legal/              # Privacy Policy, Terms, Disclaimer, and layout wrapper
 │   │   ├── city-page.tsx       # Dynamic /city/:cityName route view
-│   │   └── weather-dashboard.tsx # Primary local station dashboard
+│   │   └── weather-dashboard.tsx # Primary local dashboard
 │   ├── App.tsx                 # Router, QueryClientProvider & lazy route splits
-│   └── main.tsx                # React DOM mount
+│   ├── index.css               # Tailwind base styles & CSS theme variables
+│   ├── main.tsx                # React DOM mount
+│   └── vite-env.d.ts           # Vite client type definitions
 ├── .env.example                # Environment variable template
+├── components.json             # shadcn/ui & @mapcn registry config
 ├── eslint.config.js            # ESLint 9 flat configuration
 ├── index.html                  # HTML entry, fonts, SEO & OG meta tags
 ├── LICENSE                     # MIT License
 ├── package.json                # Dependencies and npm scripts
+├── postcss.config.js           # PostCSS configuration
+├── schema.json                 # JSON schema for components.json
 ├── tailwind.config.js          # Tailwind theme tokens
 ├── tsconfig.app.json           # TypeScript application compiler options
+├── tsconfig.json               # Root TypeScript project references
+├── tsconfig.node.json          # TypeScript config for Vite tooling
 └── vite.config.ts              # Vite bundler & @ path alias configuration
 ```
 
-## Getting Started
-
-### Prerequisites
-
-Make sure you have the following installed and ready:
-
-- **Node.js**: `v18.0.0+` (`v20+` or `v22+` recommended)
-- **npm**: Included with Node.js (or compatible package manager)
-- **OpenWeatherMap Account**: Free-tier account for an API key at [openweathermap.org](https://openweathermap.org/api)
-
-### Clone the Repository
-
-```bash
-git clone https://github.com/iamsayedanowar/MonoWeather.git
-cd MonoWeather
-```
-
-## Installation
-
-### Install Dependencies
-
-```bash
-npm install
-```
-
-### Configure Environment Variables
-
-Create a `.env` file in the root directory (or copy the provided `.env.example`):
-
-```bash
-cp .env.example .env
-```
-
-Add your OpenWeatherMap API key to `.env`:
-
-```env
-# OpenWeather API Key (https://openweathermap.org/api)
-VITE_OPENWEATHER_API_KEY=your_openweather_api_key_here
-```
-
-#### Environment Variable Reference
-
-| Variable                   | Required | Client-Exposed          | Description                                                                                                                        |
-| -------------------------- | -------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `VITE_OPENWEATHER_API_KEY` | Yes      | Yes (`import.meta.env`) | Your OpenWeatherMap API key passed as the `appid` query parameter across weather, forecast, air pollution, and geocoding requests. |
-
-> [!WARNING]
-> Because MonoWeather is a static client-side Vite SPA, variables prefixed with `VITE_` are embedded into the built JavaScript bundle. Restrict or monitor key usage from your OpenWeatherMap dashboard if deploying publicly.
-
-### Run the Development Server
-
-```bash
-npm run dev
-```
-
-Vite binds to `0.0.0.0` (accessible on `http://localhost:5173` and your local network IP).
-
-### Build for Production
-
-```bash
-npm run build
-```
-
-Type-checks the codebase via `tsc -b` and outputs the production bundle to `dist/`.
-
-### Preview Production Build
-
-```bash
-npm run preview
-```
-
-## Configuration Guide
-
-### 1. Obtain an OpenWeatherMap API Key
-
-MonoWeather uses OpenWeatherMap's **Current Weather Data**, **5 Day / 3 Hour Forecast**, **Air Pollution API**, and **Geocoding API**—all available on the Free tier.
-
-- **Create an Account**
-  - Navigate to [home.openweathermap.org/users/sign_up](https://home.openweathermap.org/users/sign_up) and register an account.
-  - Confirm your email address via the verification link sent by OpenWeatherMap (API keys will return `401 Unauthorized` until email verification is complete).
-- **Generate & Copy Your API Key**
-  - Sign in and open **Dashboard → My API keys** ([home.openweathermap.org/api_keys](https://home.openweathermap.org/api_keys)).
-  - Copy the default generated key, or enter a name (e.g., `MonoWeather`) and click **Generate**.
-  - Paste the key into `VITE_OPENWEATHER_API_KEY` inside your `.env` file.
-
-> [!IMPORTANT]
-> Newly created OpenWeatherMap API keys take **10 minutes to 2 hours** to activate on their edge servers. If you immediately receive `401 Unauthorized` (`Weather API Error: Unauthorized`) on startup, wait for activation to finish and retry.
-
-### 2. Client-Side Storage & Data Persistence Schema
-
-MonoWeather intentionally operates with **zero backend database** and zero telemetry tracking. All user preferences, bookmarks, and search history persist locally in the browser's `localStorage`:
-
-| `localStorage` Key          | Source Module                            | Data Type / Shape                                                                                                                                                                            | Limits & Defaults                                 |
-| --------------------------- | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| `monoweather_unit_settings` | `src/context/unit-settings-provider.tsx` | JSON Object: `{ tempUnit: "C" \| "F", timeFormat: "12h" \| "24h", windSpeedUnit: "km/h" \| "mph" \| "m/s" \| "knots", pressureUnit: "hPa" \| "psi" \| "mmHg", distanceUnit: "km" \| "mph" }` | Defaults: `C`, `24h`, `km/h`, `hPa`, `km`         |
-| `vite-ui-theme`             | `src/context/theme-provider.tsx`         | String Enum: `"dark" \| "light" \| "system"`                                                                                                                                                 | Default: `"dark"` (passed via `App.tsx`)          |
-| `favorites`                 | `src/hooks/use-favorite.ts`              | JSON Array of `FavoriteCity`: `[{ id, name, lat, lon, country, state?, addedAt }]`                                                                                                           | Deduplicated by `lat-lon` ID                      |
-| `search-history`            | `src/hooks/use-search-history.ts`        | JSON Array of `SearchHistoryItem`: `[{ id, query, lat, lon, name, country, state?, searchedAt }]`                                                                                            | Capped at the **10 most recent** unique locations |
-
-### 3. Browser Geolocation Setup
-
-- Local weather detection relies on the browser `navigator.geolocation` API (`src/hooks/use-geolocation.ts`).
-- Geolocation works automatically on `http://localhost` during development and requires **HTTPS** in production environments.
-- If location permission is denied or timed out, the dashboard gracefully falls back to the **Popular cities** benchmark grid (`New Delhi`, `Moscow`, `Washington, D.C.`, `London`, `Paris`, `Beijing`) and the `Cmd+K` / `Ctrl+K` city search.
-
-## Deployment
-
-### Cloudflare Pages (Primary Target)
-
-MonoWeather is pre-configured for **Cloudflare Pages** (canonical tags in `index.html` point to `https://mono-weather.pages.dev/`):
-
-1. Connect your repository in **Cloudflare Dashboard → Workers & Pages → Create → Pages**.
-2. Configure the build settings:
-   - **Framework preset**: `Vite`
-   - **Build command**: `npm run build`
-   - **Build output directory**: `dist`
-3. Add environment variable under **Settings → Environment variables**:
-   - `VITE_OPENWEATHER_API_KEY`: `<your_openweather_api_key>`
-4. Deploy.
-
-> [!NOTE]
-> `public/_redirects` is intentionally kept free of `/* /index.html 200` rules. Cloudflare Pages natively serves `/index.html` for unknown SPA routes (such as `/city/London`) as long as no `404.html` file is emitted in `dist/`. Adding a catch-all rewrite rule on Cloudflare Pages triggers error code `10021` (infinite loop).
-
-### Vercel / Netlify
-
-If deploying to **Vercel** or **Netlify** instead:
-- Set the **Build Command** to `npm run build` and **Output Directory** to `dist`.
-- Add `VITE_OPENWEATHER_API_KEY` in the platform's project environment variables dashboard.
-- Configure SPA fallback routing so direct visits to `/city/:cityName`, `/privacy`, `/terms`, or `/disclaimer` resolve to `/index.html`:
-  - **Vercel**: Add a `vercel.json` at the project root:
-    ```json
-    {
-      "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
-    }
-    ```
-  - **Netlify**: Add `/* /index.html 200` to `public/_redirects`.
-
 ## Available Scripts
 
-| Script    | Command           | Description                                                                                                    |
-| --------- | ----------------- | -------------------------------------------------------------------------------------------------------------- |
-| `dev`     | `npm run dev`     | Starts the Vite development server on `0.0.0.0:5173` with React Query Devtools enabled                         |
-| `build`   | `npm run build`   | Runs TypeScript project build (`tsc -b`) followed by Vite production bundling into `dist/`                     |
-| `preview` | `npm run preview` | Serves the production `dist/` build locally for verification                                                   |
-| `lint`    | `npm run lint`    | Runs ESLint (`eslint .`) across all TypeScript/TSX source files                                                |
-| `test`    | `npm run test`    | Executes the Node.js native test runner (`node --test tests/**/*.test.ts`, requires test files under `tests/`) |
+| Script    | Command           | Description                                                                                          |
+| --------- | ----------------- | ---------------------------------------------------------------------------------------------------- |
+| `dev`     | `npm run dev`     | Starts the Vite dev server on `0.0.0.0:5173` with React Query Devtools enabled                       |
+| `build`   | `npm run build`   | Runs `tsc -b` and builds the production bundle into `dist/`                                          |
+| `preview` | `npm run preview` | Serves the `dist/` production build locally                                                          |
+| `lint`    | `npm run lint`    | Runs ESLint (`eslint .`) across TypeScript and TSX files                                             |
+| `test`    | `npm run test`    | Runs Node's test runner (`node --test tests/**/*.test.ts`; no `tests/` directory is in the repo yet) |
 
 ## License
 
